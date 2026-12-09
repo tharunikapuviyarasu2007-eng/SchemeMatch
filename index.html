@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SchemeMatch — Find Government Schemes &amp; Scholarships</title>
+    <title>SchemeMatch — Government Schemes &amp; Scholarships</title>
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M32 12L49 19V32.5C49 43.2 41.8 51.2 32 53.5C22.2 51.2 15 43.2 15 32.5V19L32 12Z' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linejoin='round'/%3E%3Cpath d='M24.5 33L29.8 38.3L40.5 26.5' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar-inner">
+    <header class="navbar">
+      <div class="nav-inner">
         <div class="brand">
-          <svg class="brand-icon" viewBox="0 0 64 64" width="40" height="40" aria-label="SchemeMatch Logo">
+          <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
             <rect width="64" height="64" rx="16" fill="#0F766E" />
             <path
               d="M32 12L49 19V32.5C49 43.2 41.8 51.2 32 53.5C22.2 51.2 15 43.2 15 32.5V19L32 12Z"
@@ -33,197 +33,187 @@
               stroke-linejoin="round"
             />
           </svg>
-          <div>
-            <h1 id="appTitle">SchemeMatch</h1>
-            <p id="appSubtitle">Find schemes &amp; scholarships made for you</p>
-          </div>
+          <span class="brand-name">SchemeMatch</span>
         </div>
 
-        <div class="topbar-actions">
-          <span id="userBadge" class="user-badge hidden"></span>
-          <button type="button" id="langToggleBtn" class="btn-outline">தமிழ்</button>
-          <button type="button" id="logoutBtn" class="btn-text hidden">Logout</button>
+        <div class="nav-right">
+          <span id="userChip" class="user-chip hidden"></span>
+          <button type="button" id="langNavBtn" class="btn-subtle">தமிழ்</button>
+          <button type="button" id="logoutBtn" class="btn-subtle hidden">Sign out</button>
         </div>
       </div>
     </header>
 
-    <main class="container main-layout">
-      <!-- STEP 1: Language Selection + Sign In / Register -->
-      <section id="stepAuth" class="auth-wrapper">
-        <div class="card auth-card">
-          <div class="lang-choice-box">
-            <p id="chooseLangLabel" class="step-label">1. Choose Language / மொழியைத் தேர்ந்தெடுக்கவும்</p>
-            <div class="lang-pills">
-              <button type="button" class="lang-pill active" data-lang="en" id="pillEn">English</button>
-              <button type="button" class="lang-pill" data-lang="ta" id="pillTa">தமிழ்</button>
-            </div>
+    <main class="workspace">
+      <!-- SCREEN 1: Welcome, Language & Sign In / Register -->
+      <section id="screenAuth" class="center-stage">
+        <div class="hero-intro">
+          <h1 id="authHeading">Find government schemes made for you</h1>
+          <p id="authSub">Choose your language and sign in to check eligible schemes and official apply links.</p>
+        </div>
+
+        <div class="surface-card auth-box">
+          <div class="segmented-control" role="group" aria-label="Language">
+            <button type="button" class="seg-btn active" data-lang="en" id="langEnBtn">English</button>
+            <button type="button" class="seg-btn" data-lang="ta" id="langTaBtn">தமிழ்</button>
           </div>
 
-          <div class="auth-tabs">
-            <button type="button" class="auth-tab active" data-mode="signin" id="tabSignIn">Sign In</button>
-            <button type="button" class="auth-tab" data-mode="register" id="tabRegister">Register</button>
+          <div class="mode-switch">
+            <button type="button" class="mode-link active" data-mode="signin" id="modeSignIn">Sign in</button>
+            <button type="button" class="mode-link" data-mode="register" id="modeRegister">Create account</button>
           </div>
 
-          <form id="authForm" class="auth-form">
-            <div class="field hidden" id="regNameField">
-              <label for="authName" id="lblAuthName">Full Name</label>
-              <input type="text" id="authName" placeholder="Enter your name" />
+          <form id="authForm" class="stack-form">
+            <div class="input-group hidden" id="nameGroup">
+              <label for="authName" id="lblAuthName">Your Name</label>
+              <input type="text" id="authName" placeholder="e.g., Kavya" autocomplete="name" />
             </div>
 
-            <div class="field">
+            <div class="input-group">
               <label for="authId" id="lblAuthId">Mobile Number or Email</label>
               <input type="text" id="authId" placeholder="e.g., 9876543210 or name@email.com" required />
             </div>
 
-            <div class="field">
+            <div class="input-group">
               <label for="authPass" id="lblAuthPass">Password</label>
-              <input type="password" id="authPass" placeholder="Enter password (min 4 chars)" required />
+              <input type="password" id="authPass" placeholder="At least 4 characters" required />
             </div>
 
-            <p id="authError" class="error-text hidden"></p>
+            <p id="authError" class="msg-error hidden"></p>
 
-            <button type="submit" id="authSubmitBtn" class="btn-primary full-width">Sign In &amp; Continue →</button>
-            <button type="button" id="guestBtn" class="btn-ghost full-width">Continue without Account</button>
+            <button type="submit" id="authSubmitBtn" class="btn-solid w-full">Continue</button>
+          </form>
+
+          <div class="divider"><span id="orText">or</span></div>
+
+          <button type="button" id="guestBtn" class="btn-soft w-full">Continue as Guest</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: Simple User Details Form -->
+      <section id="screenDetails" class="center-stage hidden">
+        <div class="hero-intro">
+          <h1 id="detailsHeading">Tell us a few details</h1>
+          <p id="detailsSub">We will show only the schemes and scholarships you qualify for.</p>
+        </div>
+
+        <div class="surface-card details-box">
+          <form id="detailsForm" class="details-grid">
+            <div class="input-group">
+              <label for="profileName" id="lblName">Name (Optional)</label>
+              <input type="text" id="profileName" placeholder="e.g., Amma, Arun" />
+            </div>
+
+            <div class="input-group">
+              <label for="age" id="lblAge">Age</label>
+              <input type="number" id="age" min="1" max="110" placeholder="e.g., 21" required />
+            </div>
+
+            <div class="input-group">
+              <label for="gender" id="lblGender">Gender</label>
+              <select id="gender">
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="transgender">Transgender</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="maritalStatus" id="lblMarital">Marital Status</label>
+              <select id="maritalStatus">
+                <option value="unmarried">Unmarried</option>
+                <option value="married">Married</option>
+                <option value="widow">Widow / Destitute</option>
+                <option value="divorced">Divorced / Separated</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="occupation" id="lblOccupation">Occupation / Role</label>
+              <select id="occupation">
+                <option value="student">Student</option>
+                <option value="farmer">Farmer</option>
+                <option value="salaried">Salaried Employee</option>
+                <option value="self_employed">Self-Employed / Small Business</option>
+                <option value="unemployed">Unemployed / Job Seeker</option>
+                <option value="homemaker">Homemaker</option>
+                <option value="senior">Senior Citizen / Retired</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="income" id="lblIncome">Annual Family Income</label>
+              <select id="income">
+                <option value="100000">Below ₹1,00,000</option>
+                <option value="250000" selected>₹1,00,000 – ₹2,50,000</option>
+                <option value="500000">₹2,50,000 – ₹5,00,000</option>
+                <option value="800000">₹5,00,000 – ₹8,00,000</option>
+                <option value="1500000">Above ₹8,00,000</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="category" id="lblCategory">Social Category</label>
+              <select id="category">
+                <option value="general">General</option>
+                <option value="obc">BC / MBC / OBC</option>
+                <option value="sc_st">SC / ST</option>
+                <option value="minority">Minority</option>
+                <option value="pwd">Differently Abled (PwD)</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="area" id="lblArea">Area</label>
+              <select id="area">
+                <option value="rural">Rural / Village</option>
+                <option value="urban">Urban / Town / City</option>
+              </select>
+            </div>
+
+            <div class="details-actions">
+              <button type="button" id="clearDetailsBtn" class="btn-subtle">Reset</button>
+              <button type="submit" id="findBtn" class="btn-solid">Show Eligible Schemes</button>
+            </div>
           </form>
         </div>
       </section>
 
-      <!-- STEP 2: User Details Page -->
-      <section id="stepDetails" class="card form-card hidden" aria-labelledby="formHeading">
-        <div class="section-head">
+      <!-- SCREEN 3: Personalized Schemes & Apply Links -->
+      <section id="screenResults" class="results-stage hidden">
+        <div class="results-header">
           <div>
-            <span class="step-pill" id="step2Tag">Step 1 of 2</span>
-            <h2 id="formHeading">Enter Your Details</h2>
-            <p id="formHint" class="muted">We will match government schemes &amp; scholarships based on these details.</p>
+            <h1 id="resultsTitle">Eligible Schemes for You</h1>
+            <p id="profileSummaryLine" class="sub-text"></p>
           </div>
-          <button type="button" id="resetBtn" class="btn-text">Clear</button>
-        </div>
-
-        <form id="profileForm" class="form-grid">
-          <div class="field">
-            <label for="profileName" id="lblName">Name (Optional)</label>
-            <input type="text" id="profileName" placeholder="e.g., Amma, Kavya, Arun" />
-          </div>
-
-          <div class="field">
-            <label for="age" id="lblAge">Age</label>
-            <input type="number" id="age" min="1" max="110" placeholder="e.g., 21" required />
-          </div>
-
-          <div class="field">
-            <label for="gender" id="lblGender">Gender</label>
-            <select id="gender">
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="transgender">Transgender</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="maritalStatus" id="lblMarital">Marital Status</label>
-            <select id="maritalStatus">
-              <option value="unmarried">Unmarried</option>
-              <option value="married">Married</option>
-              <option value="widow">Widow / Destitute</option>
-              <option value="divorced">Divorced / Separated</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="occupation" id="lblOccupation">Occupation / Role</label>
-            <select id="occupation">
-              <option value="student">Student</option>
-              <option value="farmer">Farmer</option>
-              <option value="salaried">Salaried Employee</option>
-              <option value="self_employed">Self-Employed / Small Business</option>
-              <option value="unemployed">Unemployed / Job Seeker</option>
-              <option value="homemaker">Homemaker</option>
-              <option value="senior">Senior Citizen / Retired</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="income" id="lblIncome">Annual Family Income</label>
-            <select id="income">
-              <option value="100000">Below ₹1,00,000</option>
-              <option value="250000" selected>₹1,00,000 – ₹2,50,000</option>
-              <option value="500000">₹2,50,000 – ₹5,00,000</option>
-              <option value="800000">₹5,00,000 – ₹8,00,000</option>
-              <option value="1500000">Above ₹8,00,000</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="category" id="lblCategory">Social Category</label>
-            <select id="category">
-              <option value="general">General</option>
-              <option value="obc">BC / MBC / OBC</option>
-              <option value="sc_st">SC / ST</option>
-              <option value="minority">Minority</option>
-              <option value="pwd">Differently Abled (PwD)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="area" id="lblArea">Area</label>
-            <select id="area">
-              <option value="rural">Rural / Village</option>
-              <option value="urban">Urban / Town / City</option>
-            </select>
-          </div>
-
-          <div class="form-submit-row">
-            <button type="submit" id="findSchemesBtn" class="btn-primary btn-lg">
-              Find Matching Schemes →
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- STEP 3: Personalized Schemes Results Page -->
-      <section id="stepResults" class="results-section hidden" aria-live="polite">
-        <div class="card profile-summary-bar">
-          <div>
-            <span class="step-pill" id="step3Tag">Your Eligible Schemes</span>
-            <h2 id="summaryHeadline">Matched for you</h2>
-            <p id="summaryChipsText" class="muted"></p>
-          </div>
-          <div class="summary-actions">
-            <button type="button" id="editDetailsBtn" class="btn-ghost">← Edit Details</button>
-            <button type="button" id="shareSummaryBtn" class="btn-outline">Copy Summary</button>
+          <div class="results-header-actions">
+            <button type="button" id="editDetailsBtn" class="btn-subtle">Edit details</button>
+            <button type="button" id="copySummaryBtn" class="btn-subtle">Copy list</button>
           </div>
         </div>
 
-        <div class="results-controls">
-          <div class="tabs" id="categoryTabs">
-            <button type="button" class="tab active" data-tab="all" id="tabAll">All Matches</button>
-            <button type="button" class="tab" data-tab="student" id="tabStudent">Students</button>
-            <button type="button" class="tab" data-tab="women" id="tabWomen">Women &amp; Widows</button>
-            <button type="button" class="tab" data-tab="farmer" id="tabFarmer">Farmers</button>
-            <button type="button" class="tab" data-tab="employee" id="tabEmployee">Employees</button>
-            <button type="button" class="tab" data-tab="senior" id="tabSenior">Senior Citizens</button>
-            <button type="button" class="tab" data-tab="saved" id="tabSaved">Shortlisted (0)</button>
+        <div class="filter-bar">
+          <div class="filter-pills" id="categoryTabs">
+            <button type="button" class="pill active" data-tab="all" id="tabAll">All</button>
+            <button type="button" class="pill" data-tab="student" id="tabStudent">Students</button>
+            <button type="button" class="pill" data-tab="women" id="tabWomen">Women &amp; Widows</button>
+            <button type="button" class="pill" data-tab="farmer" id="tabFarmer">Farmers</button>
+            <button type="button" class="pill" data-tab="employee" id="tabEmployee">Employees</button>
+            <button type="button" class="pill" data-tab="senior" id="tabSenior">Senior Citizens</button>
+            <button type="button" class="pill" data-tab="saved" id="tabSaved">Saved (0)</button>
           </div>
-
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Search by scheme name, scholarship, pension..."
-            aria-label="Search schemes"
-          />
+          <input type="search" id="searchInput" placeholder="Search schemes..." aria-label="Search schemes" />
         </div>
 
-        <div class="results-bar">
-          <p id="resultsCount" class="results-count">Showing matching schemes</p>
-        </div>
+        <p id="resultsCount" class="count-label"></p>
 
-        <div id="schemesGrid" class="schemes-grid"></div>
+        <div id="schemesList" class="schemes-stack"></div>
       </section>
     </main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="schemes-data.js"></script>
-    <script src="app.js"></script>
+    <script src="schemes-data.js?v=2"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>
