@@ -9,7 +9,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M32 12L49 19V32.5C49 43.2 41.8 51.2 32 53.5C22.2 51.2 15 43.2 15 32.5V19L32 12Z' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linejoin='round'/%3E%3Cpath d='M24.5 33L29.8 38.3L40.5 26.5' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
     <header class="navbar">
@@ -192,17 +192,20 @@
           </div>
         </div>
 
-        <div class="filter-bar">
-          <div class="filter-pills" id="categoryTabs">
-            <button type="button" class="pill active" data-tab="all" id="tabAll">All</button>
-            <button type="button" class="pill" data-tab="student" id="tabStudent">Students</button>
-            <button type="button" class="pill" data-tab="women" id="tabWomen">Women &amp; Widows</button>
-            <button type="button" class="pill" data-tab="farmer" id="tabFarmer">Farmers</button>
-            <button type="button" class="pill" data-tab="employee" id="tabEmployee">Employees</button>
-            <button type="button" class="pill" data-tab="senior" id="tabSenior">Senior Citizens</button>
-            <button type="button" class="pill" data-tab="saved" id="tabSaved">Saved (0)</button>
-          </div>
+        <div class="toolbar-row">
           <input type="search" id="searchInput" placeholder="Search schemes..." aria-label="Search schemes" />
+          <button type="button" id="showAllToggleBtn" class="btn-soft">Show All</button>
+        </div>
+
+        <!-- Category row: Hidden by default, appears ONLY when "Show All" is clicked -->
+        <div class="filter-pills hidden" id="categoryTabs">
+          <button type="button" class="pill active" data-tab="all" id="tabAll">All Schemes</button>
+          <button type="button" class="pill" data-tab="student" id="tabStudent">Students</button>
+          <button type="button" class="pill" data-tab="women" id="tabWomen">Women &amp; Widows</button>
+          <button type="button" class="pill" data-tab="farmer" id="tabFarmer">Farmers</button>
+          <button type="button" class="pill" data-tab="employee" id="tabEmployee">Employees</button>
+          <button type="button" class="pill" data-tab="senior" id="tabSenior">Senior Citizens</button>
+          <button type="button" class="pill" data-tab="saved" id="tabSaved">Saved (0)</button>
         </div>
 
         <p id="resultsCount" class="count-label"></p>
@@ -213,7 +216,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="schemes-data.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="schemes-data.js?v=4"></script>
+    <script src="app.js?v=4"></script>
   </body>
 </html>
