@@ -1,15 +1,70 @@
 const STORAGE_KEYS = {
-  profiles: "schemematch_profiles_v1",
+  users: "schemematch_users_v1",
+  session: "schemematch_session_v1",
+  profile: "schemematch_profile_v1",
   shortlist: "schemematch_shortlist_v1",
   docs: "schemematch_docs_v1",
   lang: "schemematch_lang_v1"
 };
 
+const EXTRA_LABELS = {
+  en: {
+    chooseLangLabel: "1. Choose Language / மொழியைத் தேர்ந்தெடுக்கவும்",
+    tabSignIn: "Sign In",
+    tabRegister: "Register",
+    lblAuthName: "Full Name",
+    authNamePlaceholder: "Enter your name",
+    lblAuthId: "Mobile Number or Email",
+    authIdPlaceholder: "e.g., 9876543210 or name@email.com",
+    lblAuthPass: "Password",
+    authPassPlaceholder: "Enter password (min 4 chars)",
+    signInBtn: "Sign In & Continue →",
+    registerBtn: "Create Account & Continue →",
+    guestBtn: "Continue as Guest",
+    logoutBtn: "Logout",
+    step2Tag: "Step 1 of 2",
+    findSchemesBtn: "Find Matching Schemes →",
+    step3Tag: "Your Eligible Schemes",
+    summaryHeadline: "Schemes Matched for You",
+    editDetailsBtn: "← Edit Details",
+    errFillFields: "Please enter valid details (password at least 4 characters).",
+    errInvalidLogin: "Account not found or wrong password. Try Register tab or Guest mode.",
+    toastWelcome: "Welcome,",
+    toastGuest: "Continuing as Guest"
+  },
+  ta: {
+    chooseLangLabel: "1. Choose Language / மொழியைத் தேர்ந்தெடுக்கவும்",
+    tabSignIn: "உள்நுழைக",
+    tabRegister: "புதிய கணக்கு",
+    lblAuthName: "முழுப் பெயர்",
+    authNamePlaceholder: "உங்கள் பெயரை உள்ளிடவும்",
+    lblAuthId: "கைபேசி எண் அல்லது மின்னஞ்சல்",
+    authIdPlaceholder: "உதா: 9876543210 அல்லது name@email.com",
+    lblAuthPass: "கடவுச்சொல்",
+    authPassPlaceholder: "கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்)",
+    signInBtn: "உள்நுழைந்து தொடரவும் →",
+    registerBtn: "கணக்கு உருவாக்கித் தொடரவும் →",
+    guestBtn: "விருந்தினராகத் தொடரவும்",
+    logoutBtn: "வெளியேறு",
+    step2Tag: "படி 1 / 2",
+    findSchemesBtn: "பொருத்தமான திட்டங்களைக் காண்க →",
+    step3Tag: "உங்களுக்குப் பொருத்தமான திட்டங்கள்",
+    summaryHeadline: "உங்களுக்கான அரசுத் திட்டங்கள்",
+    editDetailsBtn: "← விவரங்களை மாற்று",
+    errFillFields: "சரியான விவரங்களை உள்ளிடவும் (கடவுச்சொல் குறைந்தது 4 எழுத்துகள் இருக்க வேண்டும்).",
+    errInvalidLogin: "கணக்கு கிடைக்கவில்லை அல்லது கடவுச்சொல் தவறு. புதிய கணக்கு அல்லது விருந்தினராகத் தொடரவும்.",
+    toastWelcome: "வணக்கம்,",
+    toastGuest: "விருந்தினராகத் தொடர்கிறீர்கள்"
+  }
+};
+
 let state = {
   lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
+  authMode: "signin",
+  session: JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"),
+  users: JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]"),
   activeTab: "all",
   search: "",
-  profiles: JSON.parse(localStorage.getItem(STORAGE_KEYS.profiles) || "[]"),
   shortlist: JSON.parse(localStorage.getItem(STORAGE_KEYS.shortlist) || "[]"),
   checkedDocs: JSON.parse(localStorage.getItem(STORAGE_KEYS.docs) || "{}")
 };
@@ -17,16 +72,36 @@ let state = {
 const els = {
   appTitle: document.getElementById("appTitle"),
   appSubtitle: document.getElementById("appSubtitle"),
-  savedProfilesBtn: document.getElementById("savedProfilesBtn"),
+  userBadge: document.getElementById("userBadge"),
   langToggleBtn: document.getElementById("langToggleBtn"),
-  profilesPanel: document.getElementById("profilesPanel"),
-  profilesHeading: document.getElementById("profilesHeading"),
-  closeProfilesBtn: document.getElementById("closeProfilesBtn"),
-  profilesList: document.getElementById("profilesList"),
+  logoutBtn: document.getElementById("logoutBtn"),
+
+  stepAuth: document.getElementById("stepAuth"),
+  stepDetails: document.getElementById("stepDetails"),
+  stepResults: document.getElementById("stepResults"),
+
+  chooseLangLabel: document.getElementById("chooseLangLabel"),
+  pillEn: document.getElementById("pillEn"),
+  pillTa: document.getElementById("pillTa"),
+  tabSignIn: document.getElementById("tabSignIn"),
+  tabRegister: document.getElementById("tabRegister"),
+  authForm: document.getElementById("authForm"),
+  regNameField: document.getElementById("regNameField"),
+  lblAuthName: document.getElementById("lblAuthName"),
+  authName: document.getElementById("authName"),
+  lblAuthId: document.getElementById("lblAuthId"),
+  authId: document.getElementById("authId"),
+  lblAuthPass: document.getElementById("lblAuthPass"),
+  authPass: document.getElementById("authPass"),
+  authError: document.getElementById("authError"),
+  authSubmitBtn: document.getElementById("authSubmitBtn"),
+  guestBtn: document.getElementById("guestBtn"),
+
+  step2Tag: document.getElementById("step2Tag"),
   formHeading: document.getElementById("formHeading"),
   formHint: document.getElementById("formHint"),
-  saveProfileBtn: document.getElementById("saveProfileBtn"),
   resetBtn: document.getElementById("resetBtn"),
+  profileForm: document.getElementById("profileForm"),
   lblName: document.getElementById("lblName"),
   profileName: document.getElementById("profileName"),
   lblAge: document.getElementById("lblAge"),
@@ -43,6 +118,14 @@ const els = {
   category: document.getElementById("category"),
   lblArea: document.getElementById("lblArea"),
   area: document.getElementById("area"),
+  findSchemesBtn: document.getElementById("findSchemesBtn"),
+
+  step3Tag: document.getElementById("step3Tag"),
+  summaryHeadline: document.getElementById("summaryHeadline"),
+  summaryChipsText: document.getElementById("summaryChipsText"),
+  editDetailsBtn: document.getElementById("editDetailsBtn"),
+  shareSummaryBtn: document.getElementById("shareSummaryBtn"),
+
   tabAll: document.getElementById("tabAll"),
   tabStudent: document.getElementById("tabStudent"),
   tabWomen: document.getElementById("tabWomen"),
@@ -51,11 +134,44 @@ const els = {
   tabSenior: document.getElementById("tabSenior"),
   tabSaved: document.getElementById("tabSaved"),
   searchInput: document.getElementById("searchInput"),
-  shareSummaryBtn: document.getElementById("shareSummaryBtn"),
   resultsCount: document.getElementById("resultsCount"),
   schemesGrid: document.getElementById("schemesGrid"),
   toast: document.getElementById("toast")
 };
+
+function showScreen(screenName) {
+  els.stepAuth.classList.add("hidden");
+  els.stepDetails.classList.add("hidden");
+  els.stepResults.classList.add("hidden");
+
+  if (screenName === "auth") {
+    els.stepAuth.classList.remove("hidden");
+    els.logoutBtn.classList.add("hidden");
+    els.userBadge.classList.add("hidden");
+  } else {
+    els.logoutBtn.classList.remove("hidden");
+    if (state.session) {
+      els.userBadge.textContent = state.session.name || state.session.id || "Guest";
+      els.userBadge.classList.remove("hidden");
+    }
+    if (screenName === "details") {
+      els.stepDetails.classList.remove("hidden");
+    } else if (screenName === "results") {
+      els.stepResults.classList.remove("hidden");
+      renderSchemes();
+    }
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    els.toast.classList.remove("show");
+  }, 2400);
+}
 
 function getCurrentProfile() {
   return {
@@ -70,13 +186,21 @@ function getCurrentProfile() {
   };
 }
 
-function showToast(msg) {
-  els.toast.textContent = msg;
-  els.toast.classList.add("show");
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => {
-    els.toast.classList.remove("show");
-  }, 2400);
+function saveProfileToStorage(profile) {
+  localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
+}
+
+function loadProfileFromStorage() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || "null");
+  if (!saved) return;
+  els.profileName.value = saved.name || "";
+  els.age.value = saved.age || "";
+  els.gender.value = saved.gender || "female";
+  els.maritalStatus.value = saved.maritalStatus || "unmarried";
+  els.occupation.value = saved.occupation || "student";
+  els.income.value = String(saved.income || "250000");
+  els.category.value = saved.category || "general";
+  els.area.value = saved.area || "rural";
 }
 
 function evaluateScheme(scheme, profile) {
@@ -86,34 +210,22 @@ function evaluateScheme(scheme, profile) {
 
   if (r.minAge && profile.age < r.minAge) return null;
   if (r.maxAge && profile.age > r.maxAge) return null;
-  if (r.minAge || r.maxAge) {
-    reasons.push(`${t.lblAge}: ${profile.age}`);
-  }
+  if (r.minAge || r.maxAge) reasons.push(`${t.lblAge}: ${profile.age}`);
 
   if (r.genders && !r.genders.includes(profile.gender)) return null;
-  if (r.genders) {
-    reasons.push(t.genders[profile.gender]);
-  }
+  if (r.genders) reasons.push(t.genders[profile.gender]);
 
   if (r.maritals && !r.maritals.includes(profile.maritalStatus)) return null;
-  if (r.maritals) {
-    reasons.push(t.maritals[profile.maritalStatus]);
-  }
+  if (r.maritals) reasons.push(t.maritals[profile.maritalStatus]);
 
   if (r.occupations && !r.occupations.includes(profile.occupation)) return null;
-  if (r.occupations) {
-    reasons.push(t.occupations[profile.occupation]);
-  }
+  if (r.occupations) reasons.push(t.occupations[profile.occupation]);
 
   if (r.maxIncome && profile.income > r.maxIncome) return null;
-  if (r.maxIncome) {
-    reasons.push(t.incomes[String(profile.income)]);
-  }
+  if (r.maxIncome) reasons.push(t.incomes[String(profile.income)]);
 
   if (r.categories && !r.categories.includes(profile.category)) return null;
-  if (r.categories) {
-    reasons.push(t.categories[profile.category]);
-  }
+  if (r.categories) reasons.push(t.categories[profile.category]);
 
   if (r.customCheck && !r.customCheck(profile)) return null;
 
@@ -157,21 +269,43 @@ function getMatchingSchemes() {
   });
 }
 
+function syncSelectOptions(selectEl, labelsMap) {
+  Array.from(selectEl.options).forEach((opt) => {
+    if (labelsMap[opt.value]) {
+      opt.textContent = labelsMap[opt.value];
+    }
+  });
+}
+
 function updateLanguageUI() {
   const t = UI_TEXT[state.lang];
+  const e = EXTRA_LABELS[state.lang];
   document.documentElement.lang = state.lang;
+
+  els.pillEn.classList.toggle("active", state.lang === "en");
+  els.pillTa.classList.toggle("active", state.lang === "ta");
 
   els.appTitle.textContent = t.appTitle;
   els.appSubtitle.textContent = t.appSubtitle;
-  els.savedProfilesBtn.textContent = `${t.savedProfilesBtn} (${state.profiles.length})`;
   els.langToggleBtn.textContent = t.langToggleBtn;
-  els.profilesHeading.textContent = t.profilesHeading;
-  els.closeProfilesBtn.textContent = t.closeProfilesBtn;
+  els.logoutBtn.textContent = e.logoutBtn;
+
+  els.chooseLangLabel.textContent = e.chooseLangLabel;
+  els.tabSignIn.textContent = e.tabSignIn;
+  els.tabRegister.textContent = e.tabRegister;
+  els.lblAuthName.textContent = e.lblAuthName;
+  els.authName.placeholder = e.authNamePlaceholder;
+  els.lblAuthId.textContent = e.lblAuthId;
+  els.authId.placeholder = e.authIdPlaceholder;
+  els.lblAuthPass.textContent = e.lblAuthPass;
+  els.authPass.placeholder = e.authPassPlaceholder;
+  els.authSubmitBtn.textContent = state.authMode === "register" ? e.registerBtn : e.signInBtn;
+  els.guestBtn.textContent = e.guestBtn;
+
+  els.step2Tag.textContent = e.step2Tag;
   els.formHeading.textContent = t.formHeading;
   els.formHint.textContent = t.formHint;
-  els.saveProfileBtn.textContent = t.saveProfileBtn;
   els.resetBtn.textContent = t.resetBtn;
-
   els.lblName.textContent = t.lblName;
   els.profileName.placeholder = t.namePlaceholder;
   els.lblAge.textContent = t.lblAge;
@@ -181,6 +315,12 @@ function updateLanguageUI() {
   els.lblIncome.textContent = t.lblIncome;
   els.lblCategory.textContent = t.lblCategory;
   els.lblArea.textContent = t.lblArea;
+  els.findSchemesBtn.textContent = e.findSchemesBtn;
+
+  els.step3Tag.textContent = e.step3Tag;
+  els.summaryHeadline.textContent = e.summaryHeadline;
+  els.editDetailsBtn.textContent = e.editDetailsBtn;
+  els.shareSummaryBtn.textContent = t.shareSummaryBtn;
 
   els.tabAll.textContent = t.tabAll;
   els.tabStudent.textContent = t.tabStudent;
@@ -189,9 +329,7 @@ function updateLanguageUI() {
   els.tabEmployee.textContent = t.tabEmployee;
   els.tabSenior.textContent = t.tabSenior;
   els.tabSaved.textContent = `${t.tabSaved} (${state.shortlist.length})`;
-
   els.searchInput.placeholder = t.searchPlaceholder;
-  els.shareSummaryBtn.textContent = t.shareSummaryBtn;
 
   syncSelectOptions(els.gender, t.genders);
   syncSelectOptions(els.maritalStatus, t.maritals);
@@ -199,43 +337,19 @@ function updateLanguageUI() {
   syncSelectOptions(els.income, t.incomes);
   syncSelectOptions(els.category, t.categories);
   syncSelectOptions(els.area, t.areas);
-}
 
-function syncSelectOptions(selectEl, labelsMap) {
-  Array.from(selectEl.options).forEach((opt) => {
-    if (labelsMap[opt.value]) {
-      opt.textContent = labelsMap[opt.value];
-    }
-  });
-}
-
-function renderProfiles() {
-  const t = UI_TEXT[state.lang];
-  els.savedProfilesBtn.textContent = `${t.savedProfilesBtn} (${state.profiles.length})`;
-
-  if (state.profiles.length === 0) {
-    els.profilesList.innerHTML = `<p class="muted">${t.noProfiles}</p>`;
-    return;
+  if (state.session) {
+    els.userBadge.textContent = state.session.name || state.session.id || "Guest";
   }
-
-  els.profilesList.innerHTML = state.profiles
-    .map((p, idx) => {
-      const displayName = p.name || `${t.occupations[p.occupation]} (${p.age})`;
-      return `
-        <div class="profile-chip">
-          <button type="button" class="load-profile" data-idx="${idx}">
-            ${escapeHtml(displayName)} • ${p.age}y • ${t.occupations[p.occupation]}
-          </button>
-          <button type="button" class="del-profile" data-del="${idx}" aria-label="Delete profile">×</button>
-        </div>
-      `;
-    })
-    .join("");
 }
 
 function renderSchemes() {
   const t = UI_TEXT[state.lang];
+  const profile = getCurrentProfile();
   const matches = getMatchingSchemes();
+
+  const personLabel = profile.name ? `${profile.name} • ` : "";
+  els.summaryChipsText.textContent = `${personLabel}${profile.age} yrs • ${t.genders[profile.gender]} • ${t.maritals[profile.maritalStatus]} • ${t.occupations[profile.occupation]} • ${t.incomes[String(profile.income)]} • ${t.categories[profile.category]} • ${t.areas[profile.area]}`;
 
   els.tabSaved.textContent = `${t.tabSaved} (${state.shortlist.length})`;
   els.resultsCount.textContent =
@@ -319,16 +433,115 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Event Listeners
-["age", "gender", "maritalStatus", "occupation", "income", "category", "area"].forEach((id) => {
-  els[id].addEventListener("input", () => {
-    if (id === "occupation" && els.occupation.value === "senior" && Number(els.age.value) < 60) {
-      els.age.value = 60;
-    }
+function setLanguage(newLang) {
+  state.lang = newLang;
+  localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+  updateLanguageUI();
+  if (!els.stepResults.classList.contains("hidden")) {
     renderSchemes();
+  }
+}
+
+// Language & Auth Listeners
+els.pillEn.addEventListener("click", () => setLanguage("en"));
+els.pillTa.addEventListener("click", () => setLanguage("ta"));
+els.langToggleBtn.addEventListener("click", () => setLanguage(state.lang === "en" ? "ta" : "en"));
+
+document.querySelectorAll(".auth-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".auth-tab").forEach((el) => el.classList.remove("active"));
+    tab.classList.add("active");
+    state.authMode = tab.dataset.mode;
+    els.regNameField.classList.toggle("hidden", state.authMode !== "register");
+    els.authError.classList.add("hidden");
+    updateLanguageUI();
   });
 });
 
+els.authForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const eText = EXTRA_LABELS[state.lang];
+  const idVal = els.authId.value.trim();
+  const passVal = els.authPass.value.trim();
+  const nameVal = els.authName.value.trim();
+
+  if (!idVal || passVal.length < 4 || (state.authMode === "register" && !nameVal)) {
+    els.authError.textContent = eText.errFillFields;
+    els.authError.classList.remove("hidden");
+    return;
+  }
+
+  if (state.authMode === "register") {
+    const newUser = { name: nameVal, id: idVal, pass: passVal };
+    state.users = state.users.filter((u) => u.id !== idVal);
+    state.users.push(newUser);
+    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(state.users));
+    state.session = { name: nameVal, id: idVal };
+    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+    els.authError.classList.add("hidden");
+    showToast(`${eText.toastWelcome} ${nameVal}!`);
+    showScreen("details");
+  } else {
+    const matched = state.users.find((u) => u.id === idVal && u.pass === passVal);
+    if (!matched) {
+      els.authError.textContent = eText.errInvalidLogin;
+      els.authError.classList.remove("hidden");
+      return;
+    }
+    state.session = { name: matched.name, id: matched.id };
+    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+    els.authError.classList.add("hidden");
+    showToast(`${eText.toastWelcome} ${matched.name}!`);
+    showScreen("details");
+  }
+});
+
+els.guestBtn.addEventListener("click", () => {
+  const eText = EXTRA_LABELS[state.lang];
+  state.session = { name: "Guest", id: "guest" };
+  localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+  els.authError.classList.add("hidden");
+  showToast(eText.toastGuest);
+  showScreen("details");
+});
+
+els.logoutBtn.addEventListener("click", () => {
+  state.session = null;
+  localStorage.removeItem(STORAGE_KEYS.session);
+  showScreen("auth");
+});
+
+// Step 2 -> Step 3 Form Submit
+els.profileForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const profile = getCurrentProfile();
+  if (!els.profileName.value.trim() && state.session && state.session.name !== "Guest") {
+    profile.name = state.session.name;
+  }
+  saveProfileToStorage(profile);
+  state.activeTab = "all";
+  document.querySelectorAll(".tab").forEach((el) => el.classList.remove("active"));
+  els.tabAll.classList.add("active");
+  showScreen("results");
+});
+
+els.editDetailsBtn.addEventListener("click", () => {
+  showScreen("details");
+});
+
+els.resetBtn.addEventListener("click", () => {
+  els.profileName.value = "";
+  els.age.value = "";
+  els.gender.value = "female";
+  els.maritalStatus.value = "unmarried";
+  els.occupation.value = "student";
+  els.income.value = "250000";
+  els.category.value = "general";
+  els.area.value = "rural";
+  localStorage.removeItem(STORAGE_KEYS.profile);
+});
+
+// Results Interactions
 document.getElementById("categoryTabs").addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
@@ -341,78 +554,6 @@ document.getElementById("categoryTabs").addEventListener("click", (e) => {
 els.searchInput.addEventListener("input", (e) => {
   state.search = e.target.value;
   renderSchemes();
-});
-
-els.langToggleBtn.addEventListener("click", () => {
-  state.lang = state.lang === "en" ? "ta" : "en";
-  localStorage.setItem(STORAGE_KEYS.lang, state.lang);
-  updateLanguageUI();
-  renderProfiles();
-  renderSchemes();
-});
-
-els.saveProfileBtn.addEventListener("click", () => {
-  const profile = getCurrentProfile();
-  state.profiles.unshift(profile);
-  state.profiles = state.profiles.slice(0, 8);
-  localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(state.profiles));
-  renderProfiles();
-  showToast(UI_TEXT[state.lang].toastSavedProfile);
-});
-
-els.savedProfilesBtn.addEventListener("click", () => {
-  els.profilesPanel.classList.toggle("hidden");
-  renderProfiles();
-});
-
-els.closeProfilesBtn.addEventListener("click", () => {
-  els.profilesPanel.classList.add("hidden");
-});
-
-els.profilesList.addEventListener("click", (e) => {
-  const loadBtn = e.target.closest("[data-idx]");
-  if (loadBtn) {
-    const p = state.profiles[Number(loadBtn.dataset.idx)];
-    if (!p) return;
-    els.profileName.value = p.name || "";
-    els.age.value = p.age;
-    els.gender.value = p.gender;
-    els.maritalStatus.value = p.maritalStatus;
-    els.occupation.value = p.occupation;
-    els.income.value = String(p.income);
-    els.category.value = p.category;
-    els.area.value = p.area;
-    els.profilesPanel.classList.add("hidden");
-    renderSchemes();
-    const label = p.name || UI_TEXT[state.lang].occupations[p.occupation];
-    showToast(`${UI_TEXT[state.lang].toastLoadedProfile} ${label}`);
-    return;
-  }
-
-  const delBtn = e.target.closest("[data-del]");
-  if (delBtn) {
-    state.profiles.splice(Number(delBtn.dataset.del), 1);
-    localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(state.profiles));
-    renderProfiles();
-  }
-});
-
-els.resetBtn.addEventListener("click", () => {
-  els.profileName.value = "";
-  els.age.value = 21;
-  els.gender.value = "female";
-  els.maritalStatus.value = "unmarried";
-  els.occupation.value = "student";
-  els.income.value = "250000";
-  els.category.value = "general";
-  els.area.value = "rural";
-  els.searchInput.value = "";
-  state.search = "";
-  state.activeTab = "all";
-  document.querySelectorAll(".tab").forEach((el) => el.classList.remove("active"));
-  els.tabAll.classList.add("active");
-  renderSchemes();
-  showToast(UI_TEXT[state.lang].toastReset);
 });
 
 els.schemesGrid.addEventListener("click", (e) => {
@@ -435,11 +576,8 @@ els.schemesGrid.addEventListener("change", (e) => {
   const schemeId = checkbox.dataset.scheme;
   const docIdx = Number(checkbox.dataset.doc);
   const current = new Set(state.checkedDocs[schemeId] || []);
-  if (checkbox.checked) {
-    current.add(docIdx);
-  } else {
-    current.delete(docIdx);
-  }
+  if (checkbox.checked) current.add(docIdx);
+  else current.delete(docIdx);
   state.checkedDocs[schemeId] = Array.from(current);
   localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(state.checkedDocs));
   renderSchemes();
@@ -462,7 +600,11 @@ els.shareSummaryBtn.addEventListener("click", async () => {
   }
 });
 
-// Initialize
+// Init
+loadProfileFromStorage();
 updateLanguageUI();
-renderProfiles();
-renderSchemes();
+if (state.session) {
+  showScreen("details");
+} else {
+  showScreen("auth");
+}
