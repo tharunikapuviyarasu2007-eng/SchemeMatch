@@ -1,10 +1,10 @@
 const STORAGE_KEYS = {
-  users: "schemematch_users_v2",
-  session: "schemematch_session_v2",
-  profile: "schemematch_profile_v2",
-  saved: "schemematch_saved_v2",
-  docs: "schemematch_docs_v2",
-  lang: "schemematch_lang_v2"
+  users: "schemematch_users_v4",
+  session: "schemematch_session_v4",
+  profile: "schemematch_profile_v4",
+  saved: "schemematch_saved_v4",
+  docs: "schemematch_docs_v4",
+  lang: "schemematch_lang_v4"
 };
 
 const T = {
@@ -34,18 +34,24 @@ const T = {
     btnReset: "Reset",
     btnFind: "Show Eligible Schemes",
     resultsTitle: "Eligible Schemes for You",
+    allResultsTitle: "All Government Schemes",
     btnEdit: "Edit details",
     btnCopy: "Copy list",
-    countPrefix: "Showing",
-    countSuffix: "matching schemes",
-    matchTag: "Eligible",
+    btnShowAll: "Show All",
+    btnEligibleOnly: "Eligible Only",
+    eligibleBanner: "✓ ELIGIBLE FOR YOU",
+    otherBanner: "OTHER SCHEME (NOT MATCHING YOUR PROFILE)",
+    eligibleCountPrefix: "You are eligible for",
+    eligibleCountSuffix: "schemes",
+    allCountPrefix: "Showing",
+    allCountSuffix: "schemes",
     docsLabel: "Required documents",
     readySuffix: "ready",
     applyText: "Apply on Official Portal ↗",
     saveBtn: "Save",
     savedBtn: "Saved ✓",
-    emptyMsg: "No schemes matched this filter. Try another category tab or edit your details.",
-    toastCopied: "Copied eligible schemes list!",
+    emptyMsg: "No schemes found for this filter. Try another category or edit your details.",
+    toastCopied: "Copied schemes list!",
     toastReset: "Details cleared."
   },
   ta: {
@@ -73,18 +79,24 @@ const T = {
     detailsSub: "உங்களுக்குத் தகுதியான திட்டங்கள் மற்றும் கல்வி உதவித்தொகைகளை மட்டும் காண்பிப்போம்.",
     btnReset: "மீட்டமை",
     btnFind: "தகுதியான திட்டங்களைக் காண்க",
-    resultsTitle: "உங்களுக்குப் பொருத்தமான திட்டங்கள்",
+    resultsTitle: "உங்களுக்குத் தகுதியான திட்டங்கள்",
+    allResultsTitle: "அனைத்து அரசுத் திட்டங்களும்",
     btnEdit: "விவரங்களை மாற்று",
     btnCopy: "பட்டியலை நகலெடு",
-    countPrefix: "பொருத்தமான திட்டங்கள்:",
-    countSuffix: "",
-    matchTag: "தகுதியானது",
+    btnShowAll: "அனைத்தையும் காட்டு",
+    btnEligibleOnly: "தகுதியானவை மட்டும்",
+    eligibleBanner: "✓ உங்களுக்குத் தகுதியான திட்டம்",
+    otherBanner: "மற்ற திட்டம் (உங்கள் விவரங்களுக்குப் பொருந்தவில்லை)",
+    eligibleCountPrefix: "உங்களுக்குத் தகுதியான திட்டங்கள்:",
+    eligibleCountSuffix: "",
+    allCountPrefix: "காட்டப்படும் திட்டங்கள்:",
+    allCountSuffix: "",
     docsLabel: "தேவையான ஆவணங்கள்",
     readySuffix: "தயார்",
     applyText: "அதிகாரப்பூர்வ தளத்தில் விண்ணப்பிக்க ↗",
     saveBtn: "சேமி",
     savedBtn: "சேமிக்கப்பட்டது ✓",
-    emptyMsg: "இந்தப் பிரிவில் பொருத்தமான திட்டங்கள் இல்லை. வேறு பிரிவைத் தேர்ந்தெடுக்கவும் அல்லது விவரங்களை மாற்றவும்.",
+    emptyMsg: "இந்தப் பிரிவில் திட்டங்கள் இல்லை. வேறு பிரிவைத் தேர்ந்தெடுக்கவும் அல்லது விவரங்களை மாற்றவும்.",
     toastCopied: "திட்டங்களின் பட்டியல் நகலெடுக்கப்பட்டது!",
     toastReset: "விவரங்கள் மீட்டமைக்கப்பட்டன."
   }
@@ -95,6 +107,7 @@ const state = {
   authMode: "signin",
   session: JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"),
   users: JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]"),
+  showAllMode: false,
   activeTab: "all",
   search: "",
   savedIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]"),
@@ -153,6 +166,7 @@ const ui = {
   profileSummaryLine: el("profileSummaryLine"),
   editDetailsBtn: el("editDetailsBtn"),
   copySummaryBtn: el("copySummaryBtn"),
+  showAllToggleBtn: el("showAllToggleBtn"),
   categoryTabs: el("categoryTabs"),
   tabAll: el("tabAll"),
   tabStudent: el("tabStudent"),
@@ -285,7 +299,8 @@ function applyLanguage() {
   syncOptions(ui.category, base.categories);
   syncOptions(ui.area, base.areas);
 
-  ui.resultsTitle.textContent = t.resultsTitle;
+  ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
+  ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
   ui.editDetailsBtn.textContent = t.btnEdit;
   ui.copySummaryBtn.textContent = t.btnCopy;
 
@@ -315,7 +330,7 @@ function checkEligibility(scheme, p) {
 
   if (r.minAge && p.age < r.minAge) return null;
   if (r.maxAge && p.age > r.maxAge) return null;
-  if (r.minAge || r.maxAge) reasons.push(`${base.lblAge} ${p.age}`);
+  if (r.minAge || r.maxAge) reasons.push(`${base.lblAge}: ${p.age}`);
 
   if (r.genders && !r.genders.includes(p.gender)) return null;
   if (r.genders) reasons.push(base.genders[p.gender]);
@@ -337,20 +352,25 @@ function checkEligibility(scheme, p) {
   return reasons;
 }
 
-function getMatches() {
+function getDisplaySchemes() {
   const p = getProfile();
   const q = state.search.trim().toLowerCase();
 
   return SCHEMES_DATA.map((scheme) => {
     const reasons = checkEligibility(scheme, p);
-    return reasons ? { scheme, reasons } : null;
-  }).filter((item) => {
-    if (!item) return false;
-    const { scheme } = item;
+    return {
+      scheme,
+      eligible: Boolean(reasons),
+      reasons: reasons || []
+    };
+  }).filter(({ scheme, eligible }) => {
+    if (!state.showAllMode && !eligible) return false;
 
-    if (state.activeTab === "saved" && !state.savedIds.includes(scheme.id)) return false;
-    if (state.activeTab !== "all" && state.activeTab !== "saved" && scheme.tab !== state.activeTab) {
-      return false;
+    if (state.showAllMode) {
+      if (state.activeTab === "saved" && !state.savedIds.includes(scheme.id)) return false;
+      if (state.activeTab !== "all" && state.activeTab !== "saved" && scheme.tab !== state.activeTab) {
+        return false;
+      }
     }
 
     if (q) {
@@ -367,6 +387,7 @@ function getMatches() {
         .toLowerCase();
       if (!text.includes(q)) return false;
     }
+
     return true;
   });
 }
@@ -375,21 +396,29 @@ function renderResults() {
   const t = T[state.lang];
   const base = UI_TEXT[state.lang];
   const p = getProfile();
-  const matches = getMatches();
+
+  ui.categoryTabs.classList.toggle("hidden", !state.showAllMode);
+  ui.showAllToggleBtn.classList.toggle("active-mode", state.showAllMode);
+  ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
+  ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
 
   const prefix = p.name ? `${p.name} • ` : "";
   ui.profileSummaryLine.textContent = `${prefix}${p.age} • ${base.genders[p.gender]} • ${base.maritals[p.maritalStatus]} • ${base.occupations[p.occupation]} • ${base.incomes[String(p.income)]} • ${base.categories[p.category]} • ${base.areas[p.area]}`;
 
   ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
-  ui.resultsCount.textContent = `${t.countPrefix} ${matches.length} ${t.countSuffix}`.trim();
 
-  if (matches.length === 0) {
+  const items = getDisplaySchemes();
+  ui.resultsCount.textContent = state.showAllMode
+    ? `${t.allCountPrefix} ${items.length} ${t.allCountSuffix}`.trim()
+    : `${t.eligibleCountPrefix} ${items.length} ${t.eligibleCountSuffix}`.trim();
+
+  if (items.length === 0) {
     ui.schemesList.innerHTML = `<div class="empty-box">${esc(t.emptyMsg)}</div>`;
     return;
   }
 
-  ui.schemesList.innerHTML = matches
-    .map(({ scheme, reasons }) => {
+  ui.schemesList.innerHTML = items
+    .map(({ scheme, eligible, reasons }) => {
       const isSaved = state.savedIds.includes(scheme.id);
       const docs = scheme.docs[state.lang];
       const doneList = state.checkedDocs[scheme.id] || [];
@@ -407,27 +436,29 @@ function renderResults() {
         })
         .join("");
 
-      const reasonsHtml = reasons
-        .slice(0, 4)
-        .map((r) => `<span class="reason-pill">✓ ${esc(r)}</span>`)
-        .join("");
+      const reasonsHtml = eligible
+        ? `<div class="match-reasons">${reasons
+            .slice(0, 4)
+            .map((r) => `<span class="reason-pill">✓ ${esc(r)}</span>`)
+            .join("")}</div>`
+        : "";
 
       return `
-        <article class="scheme-item">
-          <div class="scheme-row-top">
-            <div class="tag-group">
-              <span class="tag tag-neutral">${esc(scheme.gov[state.lang])}</span>
-              <span class="tag tag-accent">${esc(t.matchTag)}</span>
+        <article class="scheme-item ${eligible ? "is-eligible" : ""}">
+          <div class="eligibility-banner ${eligible ? "banner-eligible" : "banner-other"}">
+            <span>${esc(eligible ? t.eligibleBanner : t.otherBanner)}</span>
+            <div class="banner-right">
+              <span class="gov-source">${esc(scheme.gov[state.lang])}</span>
+              <button type="button" class="save-btn ${isSaved ? "active" : ""}" data-saveid="${esc(scheme.id)}">
+                ${esc(isSaved ? t.savedBtn : t.saveBtn)}
+              </button>
             </div>
-            <button type="button" class="save-btn ${isSaved ? "active" : ""}" data-saveid="${esc(scheme.id)}">
-              ${esc(isSaved ? t.savedBtn : t.saveBtn)}
-            </button>
           </div>
 
           <h2>${esc(scheme.title[state.lang])}</h2>
           <div class="benefit-line">${esc(scheme.benefit[state.lang])}</div>
           <p>${esc(scheme.desc[state.lang])}</p>
-          <div class="match-reasons">${reasonsHtml}</div>
+          ${reasonsHtml}
 
           <div class="doc-section">
             <div class="doc-header">
@@ -524,6 +555,7 @@ ui.detailsForm.addEventListener("submit", (e) => {
     p.name = state.session.name;
   }
   localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(p));
+  state.showAllMode = false;
   state.activeTab = "all";
   document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
   ui.tabAll.classList.add("active");
@@ -539,6 +571,14 @@ ui.clearDetailsBtn.addEventListener("click", () => {
 });
 
 ui.editDetailsBtn.addEventListener("click", () => goScreen("details"));
+
+ui.showAllToggleBtn.addEventListener("click", () => {
+  state.showAllMode = !state.showAllMode;
+  state.activeTab = "all";
+  document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
+  ui.tabAll.classList.add("active");
+  renderResults();
+});
 
 ui.categoryTabs.addEventListener("click", (e) => {
   const pill = e.target.closest(".pill");
@@ -579,7 +619,7 @@ ui.schemesList.addEventListener("change", (e) => {
 });
 
 ui.copySummaryBtn.addEventListener("click", async () => {
-  const matches = getMatches();
+  const matches = getDisplaySchemes();
   const lines = matches.map(
     ({ scheme }, i) =>
       `${i + 1}. ${scheme.title[state.lang]}\n   ${scheme.benefit[state.lang]}\n   ${scheme.applyUrl}`
