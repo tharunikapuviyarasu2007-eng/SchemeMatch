@@ -183,6 +183,35 @@ const SCHEMES_DATA = [
     applyUrl: "https://scholarships.gov.in/"
   },
   {
+    id: "nsp-central-sector",
+    tab: "student",
+    gov: { en: "Central Govt", ta: "மத்திய அரசு" },
+    title: {
+      en: "PM-USP Central Sector Scheme of Scholarship for College Students",
+      ta: "பிரதம மந்திரி கல்லூரி மாணவர்களுக்கான மத்திய துறை உதவித்தொகை"
+    },
+    benefit: {
+      en: "₹12,000/year for UG (3 years) and ₹20,000/year for PG / 4th-year Engineering",
+      ta: "இளங்கலைக்கு ஆண்டுக்கு ₹12,000 மற்றும் முதுகலை / 4-ம் ஆண்டுக்கு ₹20,000"
+    },
+    desc: {
+      en: "Merit-cum-means scholarship for regular college and university students across all categories.",
+      ta: "அனைத்துப் பிரிவு கல்லூரி மற்றும் பல்கலைக்கழக மாணவர்களுக்கான கல்வி உதவித்தொகை."
+    },
+    rules: {
+      minAge: 17,
+      maxAge: 30,
+      occupations: ["student"],
+      maxIncome: 500000
+    },
+    docs: {
+      en: ["12th Mark Sheet", "College Admission Proof", "Income Certificate", "Aadhaar & Bank Passbook"],
+      ta: ["12-ம் வகுப்பு மதிப்பெண் பட்டியல்", "கல்லூரி சேர்க்கைச் சான்று", "வருமானச் சான்றிதழ்", "ஆதார் & வங்கி புத்தகம்"]
+    },
+    portalName: "scholarships.gov.in",
+    applyUrl: "https://scholarships.gov.in/"
+  },
+  {
     id: "pudhumai-penn",
     tab: "student",
     gov: { en: "Tamil Nadu Govt", ta: "தமிழ்நாடு அரசு" },
@@ -271,6 +300,34 @@ const SCHEMES_DATA = [
     applyUrl: "https://scholarships.gov.in/"
   },
   {
+    id: "naan-mudhalvan-skill",
+    tab: "student",
+    gov: { en: "Tamil Nadu Govt", ta: "தமிழ்நாடு அரசு" },
+    title: {
+      en: "Naan Mudhalvan Industry Skill & Placement Program",
+      ta: "நான் முதல்வன் திறன் மேம்பாடு & வேலைவாய்ப்புத் திட்டம்"
+    },
+    benefit: {
+      en: "Free industry-certified tech training + internship & campus placement support",
+      ta: "இலவசத் தொழில்நுட்பச் சான்றிதழ் பயிற்சி + இன்டர்ன்ஷிப் & வேலைவாய்ப்பு வழிகாட்டுதல்"
+    },
+    desc: {
+      en: "Free upskilling courses in coding, cloud, AI, and core engineering for college students.",
+      ta: "கல்லூரி மாணவர்களுக்கான கோடிங், கிளவுட், AI மற்றும் பொறியியல் திறன் மேம்பாட்டுப் பயிற்சிகள்."
+    },
+    rules: {
+      minAge: 17,
+      maxAge: 30,
+      occupations: ["student"]
+    },
+    docs: {
+      en: ["College Student ID / UMIS Number", "Aadhaar Card", "Email & Mobile Number"],
+      ta: ["கல்லூரி அடையாள அட்டை / UMIS எண்", "ஆதார் அட்டை", "மின்னஞ்சல் & கைபேசி எண்"]
+    },
+    portalName: "naanmudhalvan.tn.gov.in",
+    applyUrl: "https://www.naanmudhalvan.tn.gov.in/"
+  },
+  {
     id: "ignwps-widow-pension",
     tab: "women",
     gov: { en: "Central & State Govt", ta: "மத்திய & மாநில அரசு" },
@@ -320,7 +377,7 @@ const SCHEMES_DATA = [
       minAge: 18,
       maxAge: 70,
       genders: ["female"],
-      maritals: ["widow", "unmarried"],
+      maritals: ["widow"],
       maxIncome: 250000
     },
     docs: {
@@ -350,6 +407,7 @@ const SCHEMES_DATA = [
       minAge: 21,
       maxAge: 110,
       genders: ["female"],
+      occupations: ["homemaker", "farmer", "self_employed", "unemployed", "senior"],
       maxIncome: 250000
     },
     docs: {
@@ -512,13 +570,13 @@ const SCHEMES_DATA = [
       ta: "100% இலவசத் தொழில்நுட்பப் பயிற்சி + அரசு சான்றிதழ் + வேலைவாய்ப்பு வழிகாட்டுதல்"
     },
     desc: {
-      en: "Short-term certified training in IT, electronics, healthcare, retail, and technical trades for youth.",
-      ta: "இளைஞர்கள் மற்றும் வேலை தேடுவோருக்கு IT, எலக்ட்ரானிக்ஸ், சுகாதாரம் உள்ளிட்ட துறைகளில் இலவசப் பயிற்சி."
+      en: "Short-term certified training in IT, electronics, healthcare, retail, and technical trades for job seekers.",
+      ta: "வேலை தேடுவோர் மற்றும் இளைஞர்களுக்கு IT, எலக்ட்ரானிக்ஸ், சுகாதாரம் உள்ளிட்ட துறைகளில் இலவசப் பயிற்சி."
     },
     rules: {
       minAge: 18,
       maxAge: 45,
-      occupations: ["student", "unemployed", "self_employed", "homemaker"]
+      occupations: ["unemployed", "self_employed", "homemaker"]
     },
     docs: {
       en: ["Aadhaar Card", "Educational Qualification Certificate", "Bank Passbook", "Passport Photo"],
@@ -595,12 +653,13 @@ const SCHEMES_DATA = [
       ta: "அரசு மற்றும் அங்கீகரிக்கப்பட்ட தனியார் மருத்துவமனைகளில் ஆண்டுக்கு ₹5 லட்சம் வரை கட்டணமில்லா சிகிச்சை"
     },
     desc: {
-      en: "Cashless hospitalization cover for eligible families and all senior citizens aged 70+ regardless of income.",
-      ta: "தகுதியுள்ள குடும்பங்கள் மற்றும் 70 வயதுக்கு மேற்பட்ட அனைத்து மூத்த குடிமக்களுக்கும் கட்டணமில்லா மருத்துவக் காப்பீடு."
+      en: "Cashless hospitalization cover for senior citizens aged 70+ and low-income working/homemaker households.",
+      ta: "70 வயதுக்கு மேற்பட்ட மூத்த குடிமக்கள் மற்றும் குறைந்த வருமானம் கொண்ட குடும்பங்களுக்கான மருத்துவக் காப்பீடு."
     },
     rules: {
-      minAge: 1,
+      minAge: 18,
       maxAge: 110,
+      occupations: ["farmer", "salaried", "self_employed", "unemployed", "homemaker", "senior"],
       customCheck: (p) => p.age >= 70 || p.income <= 250000
     },
     docs: {
@@ -623,12 +682,13 @@ const SCHEMES_DATA = [
       ta: "கான்கிரீட் வீடு கட்ட ₹1.20 லட்சம் முதல் ₹2.50 லட்சம் வரை அரசு மானியம்"
     },
     desc: {
-      en: "Housing assistance for families who do not own a pucca house anywhere in India.",
+      en: "Housing assistance for earning or household heads who do not own a pucca house anywhere in India.",
       ta: "சொந்தமாக கான்கிரீட் வீடு இல்லாத குடும்பங்களுக்கு வீடு கட்ட வழங்கப்படும் நிதியுதவி."
     },
     rules: {
       minAge: 21,
       maxAge: 85,
+      occupations: ["farmer", "salaried", "self_employed", "unemployed", "homemaker", "senior"],
       maxIncome: 500000
     },
     docs: {
